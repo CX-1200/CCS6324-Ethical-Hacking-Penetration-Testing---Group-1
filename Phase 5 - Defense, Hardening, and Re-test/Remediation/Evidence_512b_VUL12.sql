@@ -1,0 +1,3 @@
+USE myeduconnect;
+
+ALTER TABLE users MODIFY COLUMN password VARCHAR(255) NOT NULL;

@@ -1,0 +1,28 @@
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-06-21 04:45 -0400
+Nmap scan report for 10.198.0.109
+Host is up (0.0015s latency).
+Not shown: 65517 closed tcp ports (reset)
+PORT      STATE SERVICE       VERSION
+80/tcp    open  http          nginx 1.30.2
+135/tcp   open  msrpc         Microsoft Windows RPC
+139/tcp   open  netbios-ssn   Microsoft Windows netbios-ssn
+445/tcp   open  microsoft-ds?
+3000/tcp  open  http          Node.js Express framework
+3306/tcp  open  mysql         MySQL (unauthorized)
+5040/tcp  open  tcpwrapped
+5700/tcp  open  http          Microsoft HTTPAPI httpd 2.0 (SSDP/UPnP)
+7680/tcp  open  pando-pub?
+9012/tcp  open  ssl/websocket DeskCenter WorkerService (WebSocket versions: 8, 13)
+33060/tcp open  mysqlx        MySQL X protocol listener
+49664/tcp open  msrpc         Microsoft Windows RPC
+49665/tcp open  msrpc         Microsoft Windows RPC
+49666/tcp open  msrpc         Microsoft Windows RPC
+49667/tcp open  msrpc         Microsoft Windows RPC
+49668/tcp open  msrpc         Microsoft Windows RPC
+49671/tcp open  msrpc         Microsoft Windows RPC
+49673/tcp open  msrpc         Microsoft Windows RPC
+MAC Address: E4:54:E8:98:DA:7A (Dell)
+Service Info: OS: Windows; CPE: cpe:/o:microsoft:windows
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 61.45 seconds

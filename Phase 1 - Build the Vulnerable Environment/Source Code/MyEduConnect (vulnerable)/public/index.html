@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyEduConnect — Malaysia's School Education Platform</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    body { display:flex; align-items:center; justify-content:center;
+           min-height:100vh; text-align:center; }
+    .hero { max-width:520px; padding:2rem; animation:slideUp .6s ease; }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .logo-mark {
+      width:72px; height:72px; border-radius:20px; margin:0 auto 1.5rem;
+      background:linear-gradient(135deg, var(--klein), var(--klein-light));
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-display); font-size:2rem; font-weight:700; color:#fff;
+      box-shadow:var(--shadow-klein);
+      animation:pulse-klein 3s ease-in-out infinite;
+    }
+    .hero-title {
+      font-family:var(--font-display); font-size:2rem; font-weight:700;
+      letter-spacing:.05em; line-height:1.15;
+      background:linear-gradient(135deg, #fff 40%, var(--gold));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; margin-bottom:.6rem;
+    }
+    .hero-sub { font-size:.95rem; color:var(--text-2); margin-bottom:2rem; line-height:1.6; }
+    .cta-row { display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; }
+    .theme-row { margin-top:2rem; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="logo-mark">M</div>
+    <h1 class="hero-title">MyEduConnect</h1>
+    <p class="hero-sub">
+      Integrated learning management platform for Malaysian secondary schools
+      and tertiary institutions.
+    </p>
+    <div class="cta-row">
+      <a href="/login"    class="btn btn-primary pulse">Sign In</a>
+      <a href="/register" class="btn btn-ghost">Create Account</a>
+      <a href="/catalog" class="btn btn-ghost">Browse Courses</a>
+    </div>
+    <div class="theme-row">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme"></button>
+    </div>
+  </div>
+</body>
+</html>

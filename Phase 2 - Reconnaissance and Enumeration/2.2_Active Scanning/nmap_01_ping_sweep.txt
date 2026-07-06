@@ -1,0 +1,16 @@
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-06-21 04:34 -0400
+Nmap scan report for 10.198.0.1
+Host is up (0.00029s latency).
+MAC Address: 38:AA:09:0B:1A:25 (Cisco Systems)
+Nmap scan report for 10.198.0.95
+Host is up (0.00087s latency).
+MAC Address: F4:BD:9E:3E:62:C7 (Cisco Systems)
+Nmap scan report for 10.198.0.109
+Host is up (0.00028s latency).
+MAC Address: E4:54:E8:98:DA:7A (Dell)
+Nmap scan report for 10.198.0.110
+Host is up (0.00024s latency).
+MAC Address: E4:54:E8:23:7A:EE (Dell)
+Nmap scan report for 10.198.0.111
+Host is up.
+Nmap done: 256 IP addresses (5 hosts up) scanned in 2.82 seconds

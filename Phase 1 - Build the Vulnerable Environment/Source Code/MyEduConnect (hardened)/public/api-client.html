@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Client — MyEduConnect</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    body { padding: 1.5rem; max-width: 1000px; margin: 0 auto; }
+    .api-grid { display: grid; grid-template-columns: 290px 1fr; gap: 1.2rem; }
+    .endpoint-list { display: flex; flex-direction: column; gap: .4rem; }
+    .ep-btn {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .5rem .8rem;
+      cursor: pointer; text-align: left; font-family: var(--font-mono);
+      font-size: .78rem; color: var(--text-2);
+      transition: all var(--transition);
+      display: flex; align-items: center; gap: .5rem;
+      width: 100%;
+    }
+    .ep-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .ep-btn.active {
+      border-color: var(--klein); color: var(--klein-light);
+      background: rgba(0,47,167,.12);
+    }
+    .method { font-weight: 700; width: 38px; flex-shrink: 0; }
+    .method.GET    { color: var(--green); }
+    .method.POST   { color: var(--warn); }
+    .method.PUT    { color: var(--purple); }
+    .method.DELETE { color: var(--danger); }
+    .request-panel { display: flex; flex-direction: column; gap: .8rem; }
+    .response-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem;
+      min-height: 200px; max-height: 420px;
+      font-family: var(--font-mono); font-size: .77rem; line-height: 1.7;
+      overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .status-badge {
+      display: inline-block; padding: .15em .6em;
+      border-radius: 99px; font-family: var(--font-mono);
+      font-size: .72rem; font-weight: 700;
+    }
+    .s-2xx { background: rgba(34,197,94,.15);  color: var(--green); }
+    .s-4xx { background: rgba(239,68,68,.15);  color: var(--danger); }
+    .s-5xx { background: rgba(245,158,11,.15); color: var(--warn); }
+    .token-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .6rem .9rem;
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .78rem; margin-bottom: .8rem;
+    }
+    .token-val {
+      font-family: var(--font-mono); font-size: .72rem;
+      color: var(--green); flex: 1; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+    }
+    .group-label {
+      font-size: .68rem; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--text-3); font-family: var(--font-mono);
+      padding: .5rem .3rem .2rem; margin-top: .3rem;
+    }
+    .vuln-dot {
+      display: inline-block; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--warn);
+      flex-shrink: 0; margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+    <div>
+      <h1 style="font-family:var(--font-display);font-size:1.3rem;
+                 background:linear-gradient(135deg,var(--klein-light),var(--gold));
+                 -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+                 background-clip:text">
+        MyEduConnect REST API
+      </h1>
+      <p style="font-size:.78rem;color:var(--text-3);font-family:var(--font-mono)">
+        Base URL: <span style="color:var(--accent)">/api/v1</span>
+        &nbsp;·&nbsp;
+        <span style="color:var(--warn)">⚠</span>
+        <span style="color:var(--text-3)"> = intentional vulnerability</span>
+      </p>
+    </div>
+    <button class="theme-toggle" id="themeToggle"></button>
+  </div>
+
+  <!-- Quick login -->
+  <div class="card" style="padding:1rem;margin-bottom:.8rem">
+    <div style="display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap">
+      <div class="form-group" style="margin:0;flex:1;min-width:130px">
+        <label class="form-label">Username</label>
+        <input id="loginUser" class="form-input" value="admin">
+      </div>
+      <div class="form-group" style="margin:0;flex:1;min-width:130px">
+        <label class="form-label">Password</label>
+        <input id="loginPass" class="form-input" type="password" value="password123">
+      </div>
+      <button onclick="doLogin()"
+              class="btn btn-primary" style="padding:.55rem 1rem;flex-shrink:0">
+        Get JWT Token
+      </button>
+    </div>
+  </div>
+
+  <!-- Token bar -->
+  <div class="token-bar" id="tokenBar" style="display:none">
+    <span style="color:var(--text-3);font-size:.72rem;flex-shrink:0">🔑 TOKEN:</span>
+    <span class="token-val" id="tokenVal"></span>
+    <button onclick="copyToken()"
+            class="btn btn-ghost" style="padding:.2rem .55rem;font-size:.72rem;flex-shrink:0">
+      Copy
+    </button>
+    <button onclick="clearToken()"
+            class="btn btn-danger" style="padding:.2rem .55rem;font-size:.72rem;flex-shrink:0">
+      Clear
+    </button>
+  </div>
+
+  <div class="api-grid">
+
+    <!-- Left: endpoint list -->
+    <div>
+      <div class="group-label">Auth</div>
+      <div class="endpoint-list" id="epAuth"></div>
+
+      <div class="group-label">Users</div>
+      <div class="endpoint-list" id="epUsers"></div>
+
+      <div class="group-label">Courses</div>
+      <div class="endpoint-list" id="epCourses"></div>
+
+      <div class="group-label">Grades</div>
+      <div class="endpoint-list" id="epGrades"></div>
+
+      <div class="group-label">Subscriptions</div>
+      <div class="endpoint-list" id="epSubs"></div>
+
+      <div class="group-label">Payments</div>
+      <div class="endpoint-list" id="epPayments"></div>
+    </div>
+
+    <!-- Right: request + response -->
+    <div class="request-panel">
+      <div class="card" style="padding:1rem">
+        <div style="display:flex;gap:.6rem;align-items:center;margin-bottom:.7rem">
+          <select id="reqMethod" class="form-select"
+                  style="width:90px;font-family:var(--font-mono)">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+          </select>
+          <input id="reqUrl" class="form-input"
+                 value="/api/v1/auth/me"
+                 style="flex:1;font-family:var(--font-mono);font-size:.82rem">
+          <button onclick="sendRequest()"
+                  class="btn btn-primary" style="padding:.45rem 1rem;flex-shrink:0">
+            Send ▶
+          </button>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Request Body (JSON — for POST / PUT)</label>
+          <textarea id="reqBody" class="form-textarea"
+                    style="min-height:80px;font-family:var(--font-mono);font-size:.78rem"
+                    placeholder='{"key": "value"}'></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="padding:1rem">
+        <div style="display:flex;justify-content:space-between;
+                    align-items:center;margin-bottom:.6rem">
+          <span style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;
+                       color:var(--text-3);font-family:var(--font-mono)">Response</span>
+          <div id="statusBadge"></div>
+        </div>
+        <div id="responseBox" class="response-box" style="color:var(--text-3)">
+          — Select an endpoint or enter a URL above, then click Send —
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Endpoint definitions ────────────────────────────────────────────────
+    // All JSON bodies defined here in JS — no HTML entity escaping needed
+    const ENDPOINTS = {
+      // Auth
+      'auth-login': {
+        method: 'POST', url: '/api/v1/auth/login',
+        label: '/auth/login',
+        body: { username: 'student1', password: 'password123' },
+        vuln: false
+      },
+      'auth-me': {
+        method: 'GET', url: '/api/v1/auth/me',
+        label: '/auth/me',
+        body: null, vuln: false
+      },
+      // Users
+      'users-list': {
+        method: 'GET', url: '/api/v1/users',
+        label: '/users  (incl. password hash)',
+        body: null, vuln: true
+      },
+      'users-get': {
+        method: 'GET', url: '/api/v1/users/3',
+        label: '/users/:id  (BOLA)',
+        body: null, vuln: true
+      },
+      'users-update': {
+        method: 'PUT', url: '/api/v1/users/3',
+        label: '/users/:id  (Mass Assignment)',
+        body: { full_name: 'Hacked Name', role: 'admin' },
+        vuln: true
+      },
+      // Courses
+      'courses-list': {
+        method: 'GET', url: '/api/v1/courses',
+        label: '/courses',
+        body: null, vuln: false
+      },
+      'courses-get': {
+        method: 'GET', url: '/api/v1/courses/1',
+        label: '/courses/1',
+        body: null, vuln: false
+      },
+      'courses-materials': {
+        method: 'GET', url: '/api/v1/courses/1/materials',
+        label: '/courses/1/materials  (no sub check)',
+        body: null, vuln: true
+      },
+      // Grades
+      'grades-mine': {
+        method: 'GET', url: '/api/v1/grades',
+        label: '/grades  (mine)',
+        body: null, vuln: false
+      },
+      'grades-bola': {
+        method: 'GET', url: '/api/v1/grades/4',
+        label: '/grades/:id  (BOLA)',
+        body: null, vuln: true
+      },
+      // Subscriptions
+      'subs-list': {
+        method: 'GET', url: '/api/v1/subscriptions',
+        label: '/subscriptions',
+        body: null, vuln: false
+      },
+      'subs-create': {
+        method: 'POST', url: '/api/v1/subscriptions',
+        label: '/subscriptions  (Mass Assignment)',
+        body: { course_id: 2, duration: '1_year', status: 'active' },
+        vuln: true
+      },
+      // Payments
+      'pay-list': {
+        method: 'GET', url: '/api/v1/payments',
+        label: '/payments',
+        body: null, vuln: false
+      },
+      'pay-bola': {
+        method: 'GET', url: '/api/v1/payments/TXN-20250601-000001',
+        label: '/payments/:txnRef  (BOLA)',
+        body: null, vuln: true
+      }
+    };
+
+    // Group → container ID mapping
+    const GROUPS = {
+      'auth-login': 'epAuth',
+      'auth-me':    'epAuth',
+      'users-list':   'epUsers',
+      'users-get':    'epUsers',
+      'users-update': 'epUsers',
+      'courses-list':      'epCourses',
+      'courses-get':       'epCourses',
+      'courses-materials': 'epCourses',
+      'grades-mine': 'epGrades',
+      'grades-bola': 'epGrades',
+      'subs-list':   'epSubs',
+      'subs-create': 'epSubs',
+      'pay-list': 'epPayments',
+      'pay-bola': 'epPayments'
+    };
+
+    // Build endpoint buttons
+    for (const [key, ep] of Object.entries(ENDPOINTS)) {
+      const containerId = GROUPS[key];
+      if (!containerId) continue;
+      const btn = document.createElement('button');
+      btn.className = 'ep-btn';
+      btn.dataset.key = key;
+      btn.onclick = () => loadEndpoint(key);
+      btn.innerHTML = `
+        <span class="method ${ep.method}">${ep.method}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ep.label}</span>
+        ${ep.vuln ? '<span class="vuln-dot" title="Intentional vulnerability"></span>' : ''}
+      `;
+      document.getElementById(containerId).appendChild(btn);
+    }
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let jwtToken = localStorage.getItem('mec-api-token') || '';
+    if (jwtToken) showToken(jwtToken);
+
+    // ── Load endpoint into form ─────────────────────────────────────────────
+    function loadEndpoint(key) {
+      const ep = ENDPOINTS[key];
+      if (!ep) return;
+      document.getElementById('reqMethod').value = ep.method;
+      document.getElementById('reqUrl').value    = ep.url;
+      document.getElementById('reqBody').value   = ep.body
+        ? JSON.stringify(ep.body, null, 2) : '';
+      document.querySelectorAll('.ep-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.key === key)
+      );
+    }
+
+    // ── Login ───────────────────────────────────────────────────────────────
+    async function doLogin() {
+      const username = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+      const res  = await fetch('/api/v1/auth/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.token) {
+        jwtToken = data.token;
+        localStorage.setItem('mec-api-token', jwtToken);
+        showToken(jwtToken);
+      }
+      showResponse(res.status, data);
+    }
+
+    function showToken(t) {
+      jwtToken = t;
+      document.getElementById('tokenBar').style.display = 'flex';
+      document.getElementById('tokenVal').textContent   = t;
+    }
+    function copyToken()  { navigator.clipboard.writeText(jwtToken); }
+    function clearToken() {
+      jwtToken = '';
+      localStorage.removeItem('mec-api-token');
+      document.getElementById('tokenBar').style.display = 'none';
+    }
+
+    // ── Send request ────────────────────────────────────────────────────────
+    async function sendRequest() {
+      const method = document.getElementById('reqMethod').value;
+      const url    = document.getElementById('reqUrl').value.trim();
+      const bodyTx = document.getElementById('reqBody').value.trim();
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (jwtToken) headers['Authorization'] = 'Bearer ' + jwtToken;
+
+      const opts = { method, headers };
+      if (bodyTx && ['POST', 'PUT', 'PATCH'].includes(method)) {
+        try   { opts.body = JSON.stringify(JSON.parse(bodyTx)); }
+        catch { opts.body = bodyTx; }
+      }
+
+      try {
+        const res  = await fetch(url, opts);
+        const data = await res.json().catch(() => ({ _raw: res.statusText }));
+        if (data.token) {
+          jwtToken = data.token;
+          localStorage.setItem('mec-api-token', jwtToken);
+          showToken(jwtToken);
+        }
+        showResponse(res.status, data);
+      } catch (err) {
+        showResponse(0, { error: err.message });
+      }
+    }
+
+    // ── Show response ───────────────────────────────────────────────────────
+    function showResponse(status, data) {
+      const box   = document.getElementById('responseBox');
+      const badge = document.getElementById('statusBadge');
+      const cls   = status >= 500 ? 's-5xx' : status >= 400 ? 's-4xx' : 's-2xx';
+      badge.innerHTML = `<span class="status-badge ${cls}">${status || 'ERR'}</span>`;
+      // Pretty-print JSON with simple key highlight
+      const text = JSON.stringify(data, null, 2);
+      box.innerHTML = text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"([\w_]+)"(\s*:)/g,
+          '<span style="color:var(--accent)">"$1"</span><span style="color:var(--text-3)">$2</span>');
+    }
+
+    // Load first endpoint by default
+    loadEndpoint('auth-login');
+  </script>
+</body>
+</html>

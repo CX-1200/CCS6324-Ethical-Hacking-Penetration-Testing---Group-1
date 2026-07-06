@@ -1,0 +1,41 @@
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-06-21 04:55 -0400
+Nmap scan report for 10.198.0.109
+Host is up (0.00061s latency).
+Not shown: 65517 closed tcp ports (reset)
+PORT      STATE SERVICE
+80/tcp    open  http
+|_http-title: MyEduConnect \xE2\x80\x94 Malaysia's School Education Platform
+135/tcp   open  msrpc
+139/tcp   open  netbios-ssn
+445/tcp   open  microsoft-ds
+3000/tcp  open  ppp
+3306/tcp  open  mysql
+5040/tcp  open  unknown
+5700/tcp  open  supportassist
+7680/tcp  open  pando-pub
+9012/tcp  open  unknown
+|_ssl-date: 2026-06-21T08:57:12+00:00; -1s from scanner time.
+| ssl-cert: Subject: commonName=MY-D-00
+| Not valid before: 2026-06-10T00:00:00
+|_Not valid after:  2027-06-11T00:00:00
+33060/tcp open  mysqlx
+49664/tcp open  unknown
+49665/tcp open  unknown
+49666/tcp open  unknown
+49667/tcp open  unknown
+49668/tcp open  unknown
+49671/tcp open  unknown
+49673/tcp open  unknown
+MAC Address: E4:54:E8:98:DA:7A (Dell)
+
+Host script results:
+| smb2-security-mode: 
+|   3.1.1: 
+|_    Message signing enabled but not required
+| smb2-time: 
+|   date: 2026-06-21T08:55:34
+|_  start_date: N/A
+|_nbstat: NetBIOS name: MY-D-00, NetBIOS user: <unknown>, NetBIOS MAC: e4:54:e8:98:da:7a (Dell)
+|_clock-skew: mean: -1s, deviation: 0s, median: -1s
+
+Nmap done: 1 IP address (1 host up) scanned in 120.57 seconds

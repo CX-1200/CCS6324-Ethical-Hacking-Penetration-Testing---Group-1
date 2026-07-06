@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Profile</title>
+<style>
+  body{font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:2rem}
+  h2{color:#58a6ff} input{width:100%;padding:.6rem;border-radius:6px;
+  border:1px solid #30363d;background:#0d1117;color:#e6edf3;margin-bottom:1rem}
+  label{display:block;color:#8b949e;margin-bottom:.3rem;font-size:.85rem}
+  button{padding:.6rem 1.5rem;background:#1f6feb;border:none;border-radius:6px;color:#fff;cursor:pointer}
+  a{color:#58a6ff}
+</style></head><body>
+<a href="/student/dashboard">← Back</a>
+<h2>Edit Profile</h2>
+
+<label>Full Name</label>
+<input type="text" id="full_name" placeholder="Your full name">
+
+<label>School</label>
+<input type="text" id="school" placeholder="Your school name">
+
+<button onclick="save()">Save Profile</button>
+<p id="msg" style="margin-top:1rem"></p>
+
+<script>
+async function save() {
+  const res = await fetch('/student/profile', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      full_name: document.getElementById('full_name').value,
+      school:    document.getElementById('school').value
+    })
+  });
+  const data = await res.json();
+  document.getElementById('msg').textContent = data.message;
+}
+</script>
+</body></html>
